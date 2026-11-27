@@ -98,7 +98,10 @@ def run(ctx) -> list:
             Finding(
                 module="system",
                 title="Not running as Administrator",
-                detail="Memory scanning of javaw.exe and several registry hives need elevation. Restart GprzSS as Administrator for a full scan.",
+                detail=(
+                    "GprzSS asks Windows for elevation on every launch, so this run either had the UAC prompt declined "
+                    "or was started with --no-elevate. The memory scan of javaw.exe and several registry hives are skipped."
+                ),
                 severity=WARNING,
                 category="overview",
                 tags=["elevation"],

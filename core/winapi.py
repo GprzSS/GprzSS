@@ -253,3 +253,129 @@ def module_for_address(modules: list, address: int) -> str:
         if base and base <= address < base + mod["size"]:
             return mod["name"]
     return ""
+
+
+# --- window titles -----------------------------------------------------------
+# A launcher can start the game with a command line that says nothing about it,
+# so the window title ("Minecraft* 1.21.11 - Multiplayer") is the other honest
+# signal that a JVM is running the game.
+
+user32 = ctypes.WinDLL("user32", use_last_error=True)
+version = ctypes.WinDLL("version", use_last_error=True)
+
+ENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+user32.EnumWindows.argtypes = [ENUMPROC, wintypes.LPARAM]
+user32.EnumWindows.restype = wintypes.BOOL
+user32.IsWindowVisible.argtypes = [wintypes.HWND]
+user32.IsWindowVisible.restype = wintypes.BOOL
+user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
+user32.GetWindowTextLengthW.restype = ctypes.c_int
+user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+user32.GetWindowTextW.restype = ctypes.c_int
+user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+
+version.GetFileVersionInfoSizeW.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)]
+version.GetFileVersionInfoSizeW.restype = wintypes.DWORD
+version.GetFileVersionInfoW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID]
+version.GetFileVersionInfoW.restype = wintypes.BOOL
+version.VerQueryValueW.argtypes = [
+    wintypes.LPCVOID,
+    wintypes.LPCWSTR,
+    ctypes.POINTER(ctypes.c_void_p),
+    ctypes.POINTER(wintypes.UINT),
+]
+version.VerQueryValueW.restype = wintypes.BOOL
+
+
+def window_titles() -> dict:
+    """pid -> title of its first visible top-level window."""
+    out = {}
+    try:
+
+        def collect(hwnd, _param):
+            try:
+                if not user32.IsWindowVisible(hwnd):
+                    return True
+                length = user32.GetWindowTextLengthW(hwnd)
+                if length <= 0:
+                    return True
+                buf = ctypes.create_unicode_buffer(length + 1)
+                user32.GetWindowTextW(hwnd, buf, length + 1)
+                title = buf.value.strip()
+                if not title:
+                    return True
+                pid = wintypes.DWORD(0)
+                user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+                if pid.value:
+                    out.setdefault(int(pid.value), title)
+            except Exception:
+                pass
+            return True
+
+        user32.EnumWindows(ENUMPROC(collect), 0)
+    except Exception:
+        return out
+    return out
+
+
+def product_name(path: str) -> str:
+    """The name an exe gives itself in its version resource.
+
+    This is what Task Manager prints for a process group, so a Zulu runtime
+    reads back as "Zulu Platform x64 Architecture" rather than "javaw.exe".
+    """
+    if not path:
+        return ""
+    try:
+        size = version.GetFileVersionInfoSizeW(str(path), None)
+        if not size:
+            return ""
+        buf = ctypes.create_string_buffer(size)
+        if not version.GetFileVersionInfoW(str(path), 0, size, buf):
+            return ""
+        ptr = ctypes.c_void_p()
+        length = wintypes.UINT()
+        if not version.VerQueryValueW(
+            buf, "\\VarFileInfo\\Translation", ctypes.byref(ptr), ctypes.byref(length)
+        ):
+            return ""
+        pairs = []
+        if ptr.value and length.value >= 4:
+            words = ctypes.cast(ptr, ctypes.POINTER(wintypes.WORD))
+            pairs = [(words[i * 2], words[i * 2 + 1]) for i in range(length.value // 4)]
+        for lang, codepage in pairs or [(0x0409, 0x04B0)]:
+            for field in ("ProductName", "FileDescription"):
+                key = "\\StringFileInfo\\%04x%04x\\%s" % (lang, codepage, field)
+                if not version.VerQueryValueW(buf, key, ctypes.byref(ptr), ctypes.byref(length)):
+                    continue
+                if not length.value or not ptr.value:
+                    continue
+                value = ctypes.wstring_at(ptr.value).strip()
+                if value:
+                    return value
+    except Exception:
+        return ""
+    return ""
+
+
+# --- elevation ---------------------------------------------------------------
+
+
+def quote_arg(value: str) -> str:
+    """Quote one argument for a ShellExecute parameter list."""
+    if not value or any(ch in value for ch in ' \t"'):
+        return '"' + value.replace('"', '\\"') + '"'
+    return value
+
+
+def relaunch_as_admin(command: list) -> bool:
+    """Run command through the UAC prompt. False when UAC was declined."""
+    try:
+        shell32 = ctypes.WinDLL("shell32", use_last_error=True)
+        params = " ".join(quote_arg(part) for part in command[1:])
+        result = shell32.ShellExecuteW(None, "runas", command[0], params, None, 1)
+        return int(result) > 32
+    except Exception:
+        return False

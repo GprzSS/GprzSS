@@ -10,7 +10,8 @@ gives you a report you can read out loud on a call and paste into Discord.
 | Module | What it reads | Why it matters |
 | --- | --- | --- |
 | Running processes | Process list, image paths, command lines | A client left open under its own name |
-| JVM memory scan | The heap of the running `javaw.exe` | Catches a client after its file is renamed or deleted |
+| Java runtime finder | Every `java.exe` / `javaw.exe`, its JDK and its window title | Finds the game under Zulu, Temurin, Oracle, Corretto, anything, and names that runtime |
+| JVM memory scan | The heap of the running game | Catches a client after its file is renamed or deleted |
 | Prefetch history | `C:\Windows\Prefetch\*.pf` | Proves what ran, including files that no longer exist |
 | Amcache | `Amcache.hve` | Executables that ran, with first-seen timestamps |
 | Execution history | BAM registry keys | Kernel-recorded last run time per binary |
@@ -30,6 +31,13 @@ or **info**. The report verdict is the worst one present.
 - Python 3.10 or newer (3.12 recommended)
 - No third-party packages. Standard library only.
 
+## Administrator, automatically
+
+GprzSS asks Windows for elevation every time it starts, so there is no
+right-click step to forget. If the UAC prompt is declined it still runs, and the
+report says which checks were skipped instead of pretending they passed.
+`--no-elevate` turns the prompt off, which is what CI and the tests use.
+
 ## Run it
 
 ```powershell
@@ -38,9 +46,9 @@ python gprzss.py
 
 Then open http://127.0.0.1:8765 (it opens on its own). Press **Run Scan**.
 
-Run it **as Administrator** for the full set. Without elevation the memory
-scan, Prefetch, Amcache and the change journal cannot be read, and the report
-says so instead of pretending those checks passed.
+It elevates itself, so the memory scan, Prefetch, Amcache and the change
+journal are readable without you doing anything. If UAC is declined, those
+modules report the reason rather than a clean result.
 
 ### Headless
 
@@ -88,7 +96,9 @@ half the internet.
 ```
 gprzss.py            entry point, CLI and server
 core/
-  winapi.py          ctypes wrappers: process list, modules, ReadProcessMemory
+  winapi.py          ctypes wrappers: process list, modules, window titles, ReadProcessMemory
+  java.py            finds the game under any installed JDK
+  elevate.py         the UAC handoff
   signatures.py      signature loading and matching
   scan.py            the scan session, its thread, its report
   server.py          local HTTP server and JSON API
@@ -108,6 +118,8 @@ python -m unittest discover -s tests
 
 - The memory scan reads up to 512 MB of the JVM heap by default, with a 90
   second deadline, whichever comes first. Both are options in the scan request.
+- The game is found by its command line, its window title, or a heap over
+  300 MB. A dedicated server jar is reported as a server, never as the client.
 - A client that unpacks itself only while the game is closed leaves nothing in
   memory. That is what the disk checks are for.
 - Prefetch can be disabled at the OS level, and the change journal can be

@@ -4,9 +4,11 @@ Windows screenshare scanner for Minecraft: Python 3.10+ stdlib only, JSON API se
 
 ## Status (Updated 2026-11-27)
 
-Live at https://github.com/GprzSS/GprzSS (public, MIT). Pushes to `main` run the test job; pushing a `v*` tag runs build.ps1 and attaches `dist/GprzSS.exe` to the release. v1.0.0 shipped 2026-11-27.
-Works: 12 modules (system, processes, memory, prefetch, amcache, bam, usn, browsers, files, services, accounts, mods), GUI, markdown and JSON export, 28 tests pass, `dist\GprzSS.exe` builds via PyInstaller.
-Open: the JVM memory scan reads `javaw` heaps only when the process is 64-bit and readable; a protected process reports "unreadable" rather than clean. Nothing is code-signed, so SmartScreen warns on first run. Pushing a workflow file from here needs the `workflow` token scope: `gh auth refresh -h github.com -s workflow`.
+Live at https://github.com/GprzSS/GprzSS (public, MIT). Pushes to `main` run the test job; a `v*` tag runs build.ps1 and attaches `dist/GprzSS.exe` to the release. v1.0.0 shipped 2026-11-27, v1.1.0 adds the JDK finder and self-elevation.
+Works: 12 modules (system, processes, memory, prefetch, amcache, bam, usn, browsers, files, services, accounts, mods), GUI, markdown and JSON export, 60 tests pass, `dist\GprzSS.exe` builds via PyInstaller.
+`core/java.py` finds the game under any JDK (Zulu, Temurin, Oracle, Corretto, Liberica, Semeru, GraalVM) by command-line markers, window title, or a heap over 300 MB, and names the runtime the way Task Manager does; a dedicated server jar is labelled a server, not the client.
+GprzSS self-elevates on every launch through `core/elevate.py`; `--no-elevate` skips it, which is what tests and CI use.
+Open: a protected process reports "unreadable" rather than clean. Nothing is code-signed, so SmartScreen warns on first run. Pushing a workflow file from here needs the `workflow` token scope: `gh auth refresh -h github.com -s workflow`.
 
 ## Run
 
@@ -19,7 +21,9 @@ Tests: `python -m pytest -q`. Build: `powershell -ExecutionPolicy Bypass -File b
 - `gprzss.py` — CLI entry and argument parsing
 - `core/scan.py` — ScanSession, worker thread, report rendering
 - `core/server.py` — HTTP server, `/api/` routes, static UI
-- `core/winapi.py` — ctypes bindings: process snapshot, modules, ReadProcessMemory
+- `core/winapi.py` — ctypes bindings: process snapshot, modules, window titles, exe product names, ReadProcessMemory, UAC relaunch
+- `core/java.py` — which JVM is the game, which JDK hosts it
+- `core/elevate.py` — the UAC handoff and its `--elevated` loop guard
 - `core/finding.py`, `core/signatures.py`, `core/config.py`
 - `modules/__init__.py` — MODULES list; a module is a dict with key, label, section, run
 - `data/signatures.json` — cheat-client and injector signatures

@@ -1,55 +1,33 @@
-"""Every running process, matched against the signature database."""
+"""Every running process, matched against the signature database.
+
+The game is found through core.java, which means it is found under whichever
+JDK the player installed: Zulu, Temurin, Oracle, Corretto, anything. The report
+names that runtime the way Task Manager does, and flags any java process that
+carries no sign of being the game.
+"""
 from __future__ import annotations
 
-import os
-
-from core import signatures, winapi
-from core.config import user_dirs
+from core import java, signatures, winapi
 from core.finding import Finding, INFO, WARNING, DETECTED, CLEAN
 
-MINECRAFT_NAMES = {"javaw.exe", "java.exe", "minecraft.windows.exe", "minecraftlauncher.exe"}
-
-
-def command_line(pid: int) -> str:
-    """Full command line of a pid, read through CIM."""
-    try:
-        import subprocess
-
-        out = subprocess.run(
-            [
-                "powershell",
-                "-NoProfile",
-                "-NonInteractive",
-                "-Command",
-                "(Get-CimInstance Win32_Process -Filter 'ProcessId=%d').CommandLine" % pid,
-            ],
-            capture_output=True,
-            text=True,
-            timeout=8,
-            creationflags=0x08000000,
-        ).stdout.strip()
-        return out
-    except Exception:
-        return ""
+command_line = java.command_line
 
 
 def run(ctx) -> list:
     out: list = []
     sigs = ctx.signatures
     procs = winapi.list_processes()
-    dirs = user_dirs()
-    seen_minecraft = False
+    runtimes = java.discover(procs=procs)
+    by_pid = {proc["pid"]: proc for proc in runtimes}
+    games = [proc for proc in runtimes if proc["is_game"] and not proc["launcher"]]
+    flagged: set = set()
 
     for proc in procs:
         name = proc["name"] or ""
         if not name or name.lower() in ("system idle process", "system"):
             continue
         hit = signatures.match_name(name, sigs, "processes")
-        is_minecraft = name.lower() in MINECRAFT_NAMES
-        if is_minecraft:
-            seen_minecraft = True
-
-        if not hit and not is_minecraft:
+        if not hit:
             continue
 
         handle = winapi.open_process(proc["pid"])
@@ -57,63 +35,110 @@ def run(ctx) -> list:
         if handle:
             winapi.close_handle(handle)
 
-        if hit:
-            sev = str(hit.get("severity", WARNING))
-            out.append(
-                Finding(
-                    module="processes",
-                    title=str(hit.get("name", name)) + " is running",
-                    detail=path or name,
-                    severity=sev,
-                    category="suspicious",
-                    signature=str(hit.get("match", "")),
-                    evidence={
-                        "pid": proc["pid"],
-                        "ppid": proc["ppid"],
-                        "process": name,
-                        "path": path,
-                        "kind": hit.get("kind", ""),
-                        "note": hit.get("note", ""),
-                    },
-                    tags=[str(hit.get("kind", "process"))],
-                )
+        flagged.add(proc["pid"])
+        runtime = by_pid.get(proc["pid"], {}).get("runtime", "")
+        out.append(
+            Finding(
+                module="processes",
+                title=str(hit.get("name", name)) + " is running",
+                detail=path or name,
+                severity=str(hit.get("severity", WARNING)),
+                category="suspicious",
+                signature=str(hit.get("match", "")),
+                evidence={
+                    "pid": proc["pid"],
+                    "ppid": proc["ppid"],
+                    "process": name,
+                    "path": path,
+                    "runtime": runtime,
+                    "kind": hit.get("kind", ""),
+                    "note": hit.get("note", ""),
+                },
+                tags=[str(hit.get("kind", "process"))],
             )
-            continue
+        )
 
-        if is_minecraft:
-            cmd = command_line(proc["pid"])
-            modded = "--tweakClass" in cmd or "fabric" in cmd.lower() or "forge" in cmd.lower()
+    for proc in runtimes:
+        if proc["pid"] in flagged:
+            continue
+        evidence = {
+            "pid": proc["pid"],
+            "process": proc["name"],
+            "runtime": proc["runtime"],
+            "path": proc["path"],
+            "window": proc["title"],
+            "command": proc["command"][:1200],
+            "detectedBy": proc["why"],
+            "workingSetMB": round(proc["size"] / 1e6, 1),
+        }
+        if proc["launcher"]:
             out.append(
                 Finding(
                     module="processes",
-                    title="Minecraft process: " + name,
-                    detail=path or name,
+                    title="Minecraft Launcher is open",
+                    detail=proc["path"] or proc["name"],
                     severity=INFO,
                     category="suspicious",
-                    signature="javaw",
-                    evidence={
-                        "pid": proc["pid"],
-                        "ppid": proc["ppid"],
-                        "command": cmd[:1200],
-                        "modded": modded,
-                    },
-                    tags=["minecraft"],
+                    signature="launcher",
+                    evidence=evidence,
+                    tags=["launcher"],
+                )
+            )
+        elif proc["server"]:
+            out.append(
+                Finding(
+                    module="processes",
+                    title="Minecraft server running on " + proc["runtime"],
+                    detail=proc["path"] or proc["name"],
+                    severity=INFO,
+                    category="suspicious",
+                    signature="server",
+                    evidence=evidence,
+                    tags=["minecraft", "server"],
+                )
+            )
+        elif proc["is_game"]:
+            out.append(
+                Finding(
+                    module="processes",
+                    title="Minecraft running on " + proc["runtime"],
+                    detail=proc["path"] or proc["name"],
+                    severity=INFO,
+                    category="suspicious",
+                    signature="jvm",
+                    evidence=evidence,
+                    tags=["minecraft", "jvm"],
+                )
+            )
+        else:
+            out.append(
+                Finding(
+                    module="processes",
+                    title="Java process with no Minecraft markers: " + proc["runtime"],
+                    detail=proc["path"] or proc["name"],
+                    severity=INFO,
+                    category="suspicious",
+                    signature="jvm",
+                    evidence=evidence,
+                    tags=["jvm"],
                 )
             )
 
-    cheat_count = sum(1 for x in out if x.severity == DETECTED)
-    if not seen_minecraft:
+    if not games:
         out.append(
             Finding(
                 module="processes",
                 title="No Minecraft process is running",
-                detail="Run the game first, then rescan, so the JVM memory scan has something to read",
+                detail=(
+                    "Start the game on whichever Java it uses (Zulu, Temurin, Oracl"
+                    "e, anything), then rescan so the memory scan has a heap to read"
+                ),
                 severity=WARNING,
                 category="suspicious",
                 tags=["precondition"],
             )
         )
-    elif cheat_count == 0:
+    elif not any(f.severity == DETECTED for f in out):
         out.append(
             Finding(
                 module="processes",

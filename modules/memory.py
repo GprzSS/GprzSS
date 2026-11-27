@@ -7,33 +7,26 @@ from __future__ import annotations
 
 import time
 
-from core import signatures, winapi
+from core import java, signatures, winapi
 from core.config import DEFAULT_MEMORY_BUDGET, MEMORY_CHUNK, MEMORY_OVERLAP
 from core.finding import Finding, INFO, WARNING, DETECTED, CLEAN
 
-TARGETS = ("javaw.exe", "java.exe")
 MAX_HITS_PER_SIGNATURE = 4
 
 
 def _targets(ctx) -> list:
     """Java processes that are actually running Minecraft.
 
-    A JVM without the game in its command line is some other application, and
-    walking its heap would burn the time budget for nothing.
+    core.java answers this for any installed JDK, so a game under Zulu or
+    Temurin is read as readily as one under Oracle. A java process carrying no
+    marker at all is only read when the caller pins its pid.
     """
+    forced = int(ctx.get("force_pid", -1))
     out = []
-    from .processes import command_line
-
-    for proc in winapi.list_processes():
-        name = (proc["name"] or "").lower()
-        if name not in TARGETS:
+    for proc in java.discover():
+        if proc["launcher"]:
             continue
-        cmd = command_line(proc["pid"]).lower()
-        looks_like_game = any(
-            token in cmd for token in ("minecraft", "net.minecraft", "fabric", "forge", "lunar", "badlion")
-        )
-        if looks_like_game or proc["pid"] == int(ctx.get("force_pid", -1)):
-            proc["command"] = cmd
+        if proc["is_game"] or proc["pid"] == forced:
             out.append(proc)
     return out
 
@@ -132,7 +125,7 @@ def run(ctx) -> list:
             Finding(
                 module="memory",
                 title="Memory scan skipped, no java process running",
-                detail="Start Minecraft, stay on the server, then run a new scan",
+                detail="Start Minecraft on any Java runtime, stay on the server, then run a new scan",
                 severity=WARNING,
                 category="suspicious",
                 tags=["precondition"],
@@ -150,7 +143,11 @@ def run(ctx) -> list:
     clean_hits = []
 
     for proc in targets:
-        ctx.emit("memory", "attaching to " + proc["name"] + " (" + str(proc["pid"]) + ")", 0)
+        ctx.emit(
+            "memory",
+            "attaching to " + proc["name"] + " on " + proc["runtime"] + " (pid " + str(proc["pid"]) + ")",
+            0,
+        )
         modules = winapi.list_modules(proc["pid"])
         hits, read = _scan_process(ctx, proc, patterns, budget, modules)
         total_bytes += read
@@ -175,7 +172,7 @@ def run(ctx) -> list:
             out.append(
                 Finding(
                     module="memory",
-                    title=key + " found in " + proc["name"] + " memory",
+                    title=key + " found in " + proc["name"] + " memory (" + proc["runtime"] + ")",
                     detail=addr_list,
                     severity=sev,
                     category="suspicious",
