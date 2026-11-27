@@ -21,7 +21,6 @@ BROWSERS = {
 
 MAX_ROWS = 4000
 
-
 def _candidate_profiles(dirs: dict) -> list:
     out = []
     for label, parts in BROWSERS.items():
@@ -43,7 +42,6 @@ def _candidate_profiles(dirs: dict) -> list:
                 out.append(("Firefox", profile.name, history))
     return out
 
-
 def _query(history_path: Path) -> list:
     """Copy the (locked) database, then read urls and downloads."""
     rows = []
@@ -51,7 +49,6 @@ def _query(history_path: Path) -> list:
     copy = os.path.join(temp_dir, "history.sqlite")
     try:
         shutil.copy2(history_path, copy)
-        # WAL/SHM carry the newest rows; copy them alongside when present.
         for suffix in ("-wal", "-shm"):
             src = Path(str(history_path) + suffix)
             if src.exists():
@@ -113,7 +110,6 @@ def _query(history_path: Path) -> list:
     finally:
         shutil.rmtree(temp_dir, ignore_errors=True)
     return rows
-
 
 def run(ctx) -> list:
     out: list = []

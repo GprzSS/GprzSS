@@ -11,7 +11,6 @@ from core.finding import Finding, INFO, WARNING, DETECTED, CLEAN
 
 MAX_HASH_BYTES = 64 * 1024 * 1024
 
-
 def _sha1(path: Path) -> str:
     digest = hashlib.sha1()
     try:
@@ -21,7 +20,6 @@ def _sha1(path: Path) -> str:
     except OSError:
         return ""
     return digest.hexdigest()
-
 
 def run(ctx) -> list:
     out: list = []
@@ -84,7 +82,6 @@ def run(ctx) -> list:
             )
         )
 
-    # Versions that are not plain vanilla point at an injected client.
     versions = mc / "versions"
     custom = []
     if versions.is_dir():

@@ -12,7 +12,6 @@ from core.finding import Finding, INFO, WARNING, DETECTED
 MAX_FILES = 400
 MIN_RUNS = 1
 
-
 def _filetime_to_dt(value: int):
     if not value:
         return None
@@ -20,7 +19,6 @@ def _filetime_to_dt(value: int):
         return datetime(1601, 1, 1, tzinfo=timezone.utc) + timedelta(microseconds=value / 10)
     except Exception:
         return None
-
 
 def _read_prefetch(path: str) -> dict | None:
     """Extract the executable name, run count and last run time.
@@ -43,20 +41,18 @@ def _read_prefetch(path: str) -> dict | None:
     last_run = None
 
     try:
-        if version == 17:  # Windows 7
+        if version == 17:
             name = data[16:76].split(b"\x00", 1)[0].decode("utf-16-le", "ignore")
             run_count = struct.unpack_from("<I", data, 0x98)[0]
             last_run = _filetime_to_dt(struct.unpack_from("<Q", data, 0x80)[0])
-        elif version == 23:  # Windows 8 / 8.1
+        elif version == 23:
             name = data[16:76].split(b"\x00", 1)[0].decode("utf-16-le", "ignore")
             run_count = struct.unpack_from("<I", data, 0xD0)[0]
             last_run = _filetime_to_dt(struct.unpack_from("<Q", data, 0xB0)[0])
-        elif version in (26, 30, 31, 33):  # Windows 10 / 11
+        elif version in (26, 30, 31, 33):
             name_offset = struct.unpack_from("<I", data, 0x84)[0]
             name_chars = 60
             raw_name = data[name_offset : name_offset + name_chars * 2]
-            # Decode first: splitting the raw bytes on a null pair can cut an
-            # odd-aligned character in half and lose the last letter.
             name = raw_name.decode("utf-16-le", "ignore").split("\x00", 1)[0]
             last_run = _filetime_to_dt(struct.unpack_from("<Q", data, 0x80)[0])
             run_count = struct.unpack_from("<I", data, 0x98)[0] if len(data) > 0x9C else 0
@@ -74,7 +70,6 @@ def _read_prefetch(path: str) -> dict | None:
         "last_run": last_run.isoformat() if last_run else "",
         "version": version,
     }
-
 
 def run(ctx) -> list:
     out: list = []

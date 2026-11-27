@@ -8,7 +8,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from core import signatures
 
-
 SAMPLE = {
     "processes": [
         {"match": "vape", "name": "Vape", "severity": "detected"},
@@ -19,7 +18,6 @@ SAMPLE = {
         {"match": "net.ccbluex.liquidbounce", "name": "LiquidBounce", "severity": "detected"},
     ],
 }
-
 
 class MatchNameTests(unittest.TestCase):
     def test_substring_matches_a_process_name(self):
@@ -33,7 +31,6 @@ class MatchNameTests(unittest.TestCase):
 
     def test_empty_name_is_safe(self):
         self.assertIsNone(signatures.match_name("", SAMPLE))
-
 
 class MatchWebTests(unittest.TestCase):
     """A URL is not a file name, so a needle has to stand as its own token."""
@@ -64,7 +61,6 @@ class MatchWebTests(unittest.TestCase):
     def test_empty_text_is_safe(self):
         self.assertIsNone(signatures.match_web("", SAMPLE))
 
-
 class AllMatchesTests(unittest.TestCase):
     def test_every_matching_signature_is_returned(self):
         sigs = {
@@ -76,7 +72,6 @@ class AllMatchesTests(unittest.TestCase):
         names = [h["name"] for h in signatures.all_matches("vape.lite.exe", sigs)]
         self.assertEqual(names, ["Vape", "Lite"])
 
-
 class MemoryPatternTests(unittest.TestCase):
     def test_each_needle_is_produced_in_ascii_and_utf16(self):
         patterns = signatures.memory_patterns(SAMPLE)
@@ -87,7 +82,6 @@ class MemoryPatternTests(unittest.TestCase):
     def test_blank_needles_are_skipped(self):
         patterns = signatures.memory_patterns({"memory_strings": [{"match": ""}]})
         self.assertEqual(patterns, [])
-
 
 if __name__ == "__main__":
     unittest.main()

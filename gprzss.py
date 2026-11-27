@@ -15,7 +15,6 @@ import argparse
 import sys
 import time
 
-
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="GprzSS screenshare scanner")
     parser.add_argument("--port", type=int, default=8765, help="port for the local UI (default 8765)")
@@ -31,7 +30,6 @@ def main(argv=None) -> int:
 
     outcome = elevate.ensure_admin(argv)
     if outcome == elevate.RELAUNCHED:
-        # The elevated copy owns the run now; this one is done.
         return 0
     if outcome == elevate.DECLINED:
         print(
@@ -70,7 +68,6 @@ def main(argv=None) -> int:
 
     serve(port=args.port, open_browser=not args.no_open, host=args.host)
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

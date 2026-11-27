@@ -15,7 +15,6 @@ from core.finding import Finding, INFO, WARNING
 HIVE_KEY = r"HKLM\GprzSSAmcache"
 MAX_ROWS = 600
 
-
 def _load_hive(hive_path: str, temp_dir: str) -> str | None:
     """Copy the hive (it is locked) and load it under our own key."""
     copy = os.path.join(temp_dir, "amcache.hve")
@@ -34,7 +33,6 @@ def _load_hive(hive_path: str, temp_dir: str) -> str | None:
         return None
     return copy
 
-
 def _unload() -> None:
     subprocess.run(
         ["reg", "unload", HIVE_KEY],
@@ -43,7 +41,6 @@ def _unload() -> None:
         creationflags=0x08000000,
     )
 
-
 def _filetime(value: int):
     if not value:
         return ""
@@ -51,7 +48,6 @@ def _filetime(value: int):
         return (datetime(1601, 1, 1, tzinfo=timezone.utc) + timedelta(microseconds=value / 10)).isoformat()
     except Exception:
         return ""
-
 
 def run(ctx) -> list:
     out: list = []

@@ -12,7 +12,6 @@ from core import winapi
 from core.config import user_dirs
 from core.finding import Finding, CLEAN, INFO, WARNING, DETECTED
 
-
 def _uptime_hours() -> float:
     try:
         import ctypes
@@ -21,7 +20,6 @@ def _uptime_hours() -> float:
         return ticks / 1000.0 / 3600.0
     except Exception:
         return 0.0
-
 
 def _defender_off() -> bool | None:
     """Real-time protection state, or None when we cannot tell."""
@@ -46,7 +44,6 @@ def _defender_off() -> bool | None:
     except Exception:
         pass
     return None
-
 
 def run(ctx) -> list:
     out: list = []

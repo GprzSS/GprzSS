@@ -12,13 +12,11 @@ from core.finding import Finding, INFO, WARNING, DETECTED
 INTERESTING = (".exe", ".jar", ".dll", ".bat", ".ps1", ".msi", ".zip")
 RECENT_SECONDS = 14 * 24 * 3600
 
-
 def _recent(path: Path, seconds: int = RECENT_SECONDS) -> bool:
     try:
         return (datetime.now().timestamp() - path.stat().st_mtime) < seconds
     except OSError:
         return False
-
 
 def _walk_capped(root: Path, max_files: int = 3000) -> list:
     out = []
@@ -37,12 +35,10 @@ def _walk_capped(root: Path, max_files: int = 3000) -> list:
         pass
     return out
 
-
 def run(ctx) -> list:
     out: list = []
     dirs = user_dirs()
 
-    # 1. Recycle bin, which is where a deleted client usually lands.
     recycle_roots = []
     for drive in ("C:", "D:", "E:"):
         candidate = Path(drive + "\\$Recycle.Bin")
@@ -72,7 +68,6 @@ def run(ctx) -> list:
                 )
             )
 
-    # 2. Temp and Downloads, where a dropped client runs from.
     for label, folder in (("Temp", dirs["temp"]), ("Downloads", dirs["downloads"])):
         flagged_here = 0
         for entry in _walk_capped(folder):
@@ -105,7 +100,6 @@ def run(ctx) -> list:
                 )
             )
 
-    # 3. Minecraft logs: a client name often appears in chat or crash logs.
     mc = dirs["minecraft"]
     logs = mc / "logs" / "latest.log"
     if logs.is_file():

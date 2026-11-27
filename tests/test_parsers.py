@@ -8,14 +8,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from modules import prefetch, usn
 
-
 class PrefetchTests(unittest.TestCase):
     def _write(self, tmp_path, version=30, name="VAPE.EXE"):
         """Build a minimal header that passes the magic and version checks."""
         data = bytearray(1024)
         struct.pack_into("<I", data, 0, version)
         data[4:8] = b"SCCA"
-        struct.pack_into("<I", data, 0x84, 0x200)  # name offset
+        struct.pack_into("<I", data, 0x84, 0x200)
         encoded = name.encode("utf-16-le")
         data[0x200 : 0x200 + len(encoded)] = encoded
         path = tmp_path / (name.lower() + "-12345678.pf")
@@ -54,7 +53,6 @@ class PrefetchTests(unittest.TestCase):
             record = prefetch._read_prefetch(str(path))
         self.assertEqual(record["name"], "fallback.EXE")
 
-
 class UsnTests(unittest.TestCase):
     def test_a_csv_row_is_split_into_fields(self):
         line = '"12345", "vape.exe", "0x80000200", "2026-11-27 10:00", "", "x"'
@@ -68,7 +66,6 @@ class UsnTests(unittest.TestCase):
     def test_a_row_without_a_reason_keeps_an_empty_reason(self):
         record = usn._parse('"1", "a.exe", "nonsense", "2026-01-01", "", "x"')
         self.assertEqual(record["reason"], "")
-
 
 if __name__ == "__main__":
     unittest.main()

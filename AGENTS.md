@@ -4,10 +4,11 @@ Windows screenshare scanner for Minecraft: Python 3.10+ stdlib only, JSON API se
 
 ## Status (Updated 2026-11-27)
 
-Live at https://github.com/GprzSS/GprzSS (public, MIT). Pushes to `main` run the test job; a `v*` tag runs build.ps1 and attaches `dist/GprzSS.exe` to the release. v1.0.0 shipped 2026-11-27, v1.1.0 adds the JDK finder and self-elevation.
+Live at https://github.com/GprzSS/GprzSS (public, MIT). Pushes to `main` run the test job; a `v*` tag runs build.ps1 and attaches `dist/GprzSS.exe` to the release. v1.0.0 shipped 2026-11-27, v1.1.0 adds the JDK finder and self-elevation, v1.1.1 strips every comment from the tree.
 Works: 12 modules (system, processes, memory, prefetch, amcache, bam, usn, browsers, files, services, accounts, mods), GUI, markdown and JSON export, 60 tests pass, `dist\GprzSS.exe` builds via PyInstaller.
 `core/java.py` finds the game under any JDK (Zulu, Temurin, Oracle, Corretto, Liberica, Semeru, GraalVM) by command-line markers, window title, or a heap over 300 MB, and names the runtime the way Task Manager does; a dedicated server jar is labelled a server, not the client.
 GprzSS self-elevates on every launch through `core/elevate.py`; `--no-elevate` skips it, which is what tests and CI use.
+`tools/strip_comments.py` removed the comments: tokenize for Python (keeps shebangs, `noqa`, `type:`, `pragma`, `pylint:`), a block scanner for CSS/JS/HTML. Docstrings stayed, and the suite still passes.
 Open: a protected process reports "unreadable" rather than clean. Nothing is code-signed, so SmartScreen warns on first run. Pushing a workflow file from here needs the `workflow` token scope: `gh auth refresh -h github.com -s workflow`.
 
 ## Run

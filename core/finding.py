@@ -11,7 +11,6 @@ DETECTED = "detected"
 
 SEVERITY_ORDER = {CLEAN: 0, INFO: 1, WARNING: 2, DETECTED: 3}
 
-
 @dataclass
 class Finding:
     """One thing the scanner saw.
@@ -37,7 +36,6 @@ class Finding:
     @property
     def rank(self) -> int:
         return SEVERITY_ORDER.get(self.severity, 1)
-
 
 def sort_findings(findings: list) -> list:
     return sorted(findings, key=lambda f: (-f.rank, f.module, f.title.lower()))

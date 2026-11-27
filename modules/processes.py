@@ -12,7 +12,6 @@ from core.finding import Finding, INFO, WARNING, DETECTED, CLEAN
 
 command_line = java.command_line
 
-
 def run(ctx) -> list:
     out: list = []
     sigs = ctx.signatures

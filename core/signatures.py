@@ -9,7 +9,6 @@ from .config import DATA_DIR, ScanContext
 
 _CACHE: dict | None = None
 
-
 def _empty() -> dict:
     return {
         "version": "0.0.0",
@@ -19,7 +18,6 @@ def _empty() -> dict:
         "services": [],
         "paths": [],
     }
-
 
 def load(path: Path | None = None) -> dict:
     global _CACHE
@@ -41,17 +39,14 @@ def load(path: Path | None = None) -> dict:
         _CACHE = data
     return data
 
-
 def reload(path: Path | None = None) -> dict:
     global _CACHE
     _CACHE = None
     return load(path)
 
-
 def _entries(sigs: dict, key: str) -> list:
     value = sigs.get(key)
     return value if isinstance(value, list) else []
-
 
 def match_name(name: str, sigs: dict, key: str = "processes") -> dict | None:
     """First signature whose match string appears in the name, lowercased."""
@@ -64,14 +59,12 @@ def match_name(name: str, sigs: dict, key: str = "processes") -> dict | None:
             return entry
     return None
 
-
 def match_exact(name: str, sigs: dict, key: str) -> dict | None:
     wanted = (name or "").lower()
     for entry in _entries(sigs, key):
         if str(entry.get("match", "")).lower() == wanted:
             return entry
     return None
-
 
 def match_web(text: str, sigs: dict, key: str = "processes") -> dict | None:
     """Match inside a URL, a log line or a page title.
@@ -91,13 +84,10 @@ def match_web(text: str, sigs: dict, key: str = "processes") -> dict | None:
             if needle in haystack:
                 return entry
             continue
-        # Only the left edge is guarded: "flare" must not fire inside
-        # "cloudflare", but it should still fire on "flareclient".
         pattern = r"(?<![a-z0-9])" + re.escape(needle)
         if re.search(pattern, haystack):
             return entry
     return None
-
 
 def all_matches(name: str, sigs: dict, key: str = "processes") -> list:
     haystack = (name or "").lower()
@@ -107,7 +97,6 @@ def all_matches(name: str, sigs: dict, key: str = "processes") -> list:
         if needle and needle in haystack:
             out.append(entry)
     return out
-
 
 def memory_patterns(sigs: dict) -> list:
     """(bytes_pattern, signature entry) pairs for the memory scanner."""
@@ -120,10 +109,8 @@ def memory_patterns(sigs: dict) -> list:
         out.append((needle.encode("utf-16-le", "ignore"), entry))
     return out
 
-
 def service_signature(name: str, sigs: dict) -> dict | None:
     return match_exact(name, sigs, "services")
-
 
 def path_signature(path: str, sigs: dict) -> dict | None:
     return match_name(path, sigs, "paths")

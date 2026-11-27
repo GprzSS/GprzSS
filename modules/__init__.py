@@ -16,7 +16,6 @@ from . import (
     usn,
 )
 
-# key, label, section, weight (roughly the share of the scan clock)
 MODULES = [
     ("system", "System Baseline", "overview", 3),
     ("processes", "Running Processes", "suspicious", 8),
@@ -47,7 +46,6 @@ BY_KEY = {
     "mods": mods,
 }
 
-
 def run_all(ctx) -> None:
     """Run every module in order, appending findings to ctx.findings."""
     for key, label, section, _weight in MODULES:
@@ -57,7 +55,7 @@ def run_all(ctx) -> None:
         module = BY_KEY[key]
         try:
             produced = module.run(ctx) or []
-        except Exception as exc:  # a broken module must never kill the scan
+        except Exception as exc:
             from core.finding import Finding, WARNING
 
             produced = [

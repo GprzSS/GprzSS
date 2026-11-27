@@ -1,4 +1,4 @@
-/* GprzSS front end: one scan at a time, polled while it runs. */
+
 
 const SECTIONS = {
   overview: { title: "Overview" },
@@ -45,8 +45,6 @@ function toast(message) {
   toast._t = setTimeout(() => node.classList.remove("show"), 2200);
 }
 
-/* ---------- navigation ---------- */
-
 function setView(name) {
   state.view = name;
   document.querySelectorAll(".nav-item").forEach((btn) => {
@@ -62,8 +60,6 @@ function setView(name) {
 document.querySelectorAll(".nav-item").forEach((btn) => {
   btn.addEventListener("click", () => setView(btn.dataset.view));
 });
-
-/* ---------- rows ---------- */
 
 function severityLabel(sev) {
   return { detected: "DETECTED", warning: "WARNING", clean: "CLEAN", info: "INFO" }[sev] || "INFO";
@@ -119,8 +115,6 @@ function matchesFilter(finding, needle) {
   return haystack.includes(needle.toLowerCase());
 }
 
-/* ---------- drawer ---------- */
-
 function openDrawer(finding) {
   $("drawerTitle").textContent = finding.title;
   const body = $("drawerBody");
@@ -165,8 +159,6 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeDrawer();
 });
 
-/* ---------- rendering ---------- */
-
 function render() {
   const findings = state.findings;
   const counts = { detected: 0, warning: 0, clean: 0, info: 0 };
@@ -191,7 +183,6 @@ function render() {
   $("navFiles").textContent = fileFindings.length;
   $("navFiles").className = "nav-count" + (fileFindings.some((f) => f.severity === "detected") ? " hot" : "");
 
-  // overview
   const machine = byCategory("overview");
   fillRows($("overviewMachine"), machine, "No machine data yet");
   const top = findings
@@ -200,17 +191,14 @@ function render() {
   $("topCount").textContent = top.length;
   fillRows($("overviewTop"), top, "Nothing flagged yet");
 
-  // suspicious
   const suspiciousFiltered = suspicious.filter((f) => matchesFilter(f, state.filters.suspicious));
   $("suspiciousCount").textContent = suspiciousFiltered.length;
   fillRows($("rowsSuspicious"), suspiciousFiltered, suspicious.length ? "No entries match this filter" : "Run a scan to populate suspicious entries");
 
-  // files
   const filesFiltered = fileFindings.filter((f) => matchesFilter(f, state.filters.files));
   $("fileCount").textContent = filesFiltered.length;
   fillRows($("rowsFiles"), filesFiltered, "No file artefacts yet");
 
-  // other sections
   fillRows($("rowsSystem"), byCategory("system"), "No system findings");
   fillRows($("rowsAccounts"), byCategory("accounts"), "No account data");
   fillRows($("rowsMinecraft"), byCategory("tools"), "No Minecraft data");
@@ -258,8 +246,6 @@ function renderVerdict() {
     sub.textContent = "Nothing in the signature set matched on this machine";
   }
 }
-
-/* ---------- scanning ---------- */
 
 async function startScan() {
   if (state.polling) return;
@@ -323,8 +309,6 @@ function updateScanBar(scan) {
   $("footSession").textContent = scan.state === "running" ? "live" : (scan.id || "idle");
 }
 
-/* ---------- export ---------- */
-
 async function exportReport() {
   if (!state.scan || !state.scan.id) {
     toast("Run a scan first");
@@ -332,8 +316,6 @@ async function exportReport() {
   }
   window.location.href = "/api/report/" + state.scan.id + ".md";
 }
-
-/* ---------- wire up ---------- */
 
 $("btnScan").addEventListener("click", startScan);
 $("btnExport").addEventListener("click", exportReport);
@@ -351,13 +333,13 @@ async function boot() {
   try {
     const version = await (await fetch("/api/version")).json();
     $("verLabel").textContent = "v" + version.version;
-  } catch (error) { /* offline is fine */ }
+  } catch (error) {  }
   try {
     const sigs = await (await fetch("/api/signatures")).json();
     const total = (sigs.processes || []).length + (sigs.memory_strings || []).length +
       (sigs.mods || []).length + (sigs.services || []).length;
     $("footSigs").textContent = total;
-  } catch (error) { /* ignore */ }
+  } catch (error) {  }
   try {
     const latest = await (await fetch("/api/latest")).json();
     if (latest && latest.id) {
@@ -366,7 +348,7 @@ async function boot() {
       updateScanBar(latest);
       if (latest.state === "running") poll(latest.id);
     }
-  } catch (error) { /* ignore */ }
+  } catch (error) {  }
   render();
   renderVerdict();
 }

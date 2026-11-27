@@ -8,13 +8,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.finding import Finding, CLEAN, WARNING, DETECTED, INFO, sort_findings
 from core.scan import ScanSession
 
-
 def build(findings):
     session = ScanSession(id="test")
     session.findings = findings
     session.state = "done"
     return session
-
 
 class VerdictTests(unittest.TestCase):
     def test_clean_when_nothing_is_flagged(self):
@@ -37,7 +35,6 @@ class VerdictTests(unittest.TestCase):
     def test_empty_scan_is_clean(self):
         self.assertEqual(build([]).verdict(), CLEAN)
 
-
 class SortTests(unittest.TestCase):
     def test_detected_findings_come_first(self):
         ordered = sort_findings(
@@ -48,7 +45,6 @@ class SortTests(unittest.TestCase):
             ]
         )
         self.assertEqual([f.severity for f in ordered], [DETECTED, WARNING, CLEAN])
-
 
 class MarkdownTests(unittest.TestCase):
     def test_report_names_the_verdict_and_the_finding(self):
@@ -89,7 +85,6 @@ class MarkdownTests(unittest.TestCase):
         )
         self.assertLess(len(session.markdown()), 1400)
 
-
 class CountTests(unittest.TestCase):
     def test_counts_group_by_severity(self):
         session = build(
@@ -102,7 +97,6 @@ class CountTests(unittest.TestCase):
         counts = session.counts()
         self.assertEqual(counts[DETECTED], 1)
         self.assertEqual(counts[WARNING], 2)
-
 
 if __name__ == "__main__":
     unittest.main()

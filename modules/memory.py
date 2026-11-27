@@ -13,7 +13,6 @@ from core.finding import Finding, INFO, WARNING, DETECTED, CLEAN
 
 MAX_HITS_PER_SIGNATURE = 4
 
-
 def _targets(ctx) -> list:
     """Java processes that are actually running Minecraft.
 
@@ -30,7 +29,6 @@ def _targets(ctx) -> list:
             out.append(proc)
     return out
 
-
 def _scan_process(ctx, proc, patterns, budget, modules) -> tuple[list, int]:
     """Return (hits, bytes_read). A hit is (signature_entry, address, encoding)."""
     hits: list = []
@@ -45,7 +43,6 @@ def _scan_process(ctx, proc, patterns, budget, modules) -> tuple[list, int]:
         for base, size in winapi.iter_readable_regions(handle):
             if ctx.stopped() or bytes_read >= budget or time.time() > deadline:
                 break
-            # Skip absurd regions such as reserved graphics apertures.
             if size > 1024 * 1024 * 1024:
                 continue
             offset = 0
@@ -82,14 +79,10 @@ def _scan_process(ctx, proc, patterns, budget, modules) -> tuple[list, int]:
 
     return hits, bytes_read
 
-
-# Java extracts its own natives into Temp, so a temp path alone means nothing.
-# These prefixes are the bundles every launcher and mod loader ships.
 NATIVE_BUNDLES = (
     "jna", "jinput", "lwjgl", "libopus", "librnnoise", "libspeex", "liblame",
     "discord", "glfw", "openal", "sodium", "netty", "tcnative", "jline",
 )
-
 
 def _suspicious_modules(modules: list) -> list:
     """Modules that are not where a legitimate native belongs.
@@ -114,7 +107,6 @@ def _suspicious_modules(modules: list) -> list:
             continue
         out.append({**mod, "missing": not os.path.exists(path)})
     return out
-
 
 def run(ctx) -> list:
     out: list = []
@@ -152,7 +144,6 @@ def run(ctx) -> list:
         hits, read = _scan_process(ctx, proc, patterns, budget, modules)
         total_bytes += read
 
-        # One finding per signature, with every address gathered under it.
         grouped: dict = {}
         for entry, address, mod_name in hits:
             key = str(entry.get("name", ""))

@@ -12,7 +12,6 @@ MAX_BYTES = 48 * 1024 * 1024
 INTERESTING = (".exe", ".jar", ".dll", ".bat", ".ps1", ".zip")
 DELETE_REASON = "0x80000200"
 
-
 def _read_journal(drive: str) -> str:
     """Stream the journal as CSV, capped so a busy volume cannot hang the scan."""
     cmd = ["fsutil", "usn", "readjournal", drive, "csv"]
@@ -42,7 +41,6 @@ def _read_journal(drive: str) -> str:
             pass
     return "".join(collected)
 
-
 def _parse(line: str) -> dict | None:
     parts = [p.strip().strip('"') for p in line.split(",")]
     if len(parts) < 6:
@@ -54,7 +52,6 @@ def _parse(line: str) -> dict | None:
         "timestamp": parts[3] if re.match(r"\d", parts[3]) else "",
         "raw": line.strip(),
     }
-
 
 def run(ctx) -> list:
     out: list = []

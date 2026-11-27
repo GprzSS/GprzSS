@@ -18,11 +18,9 @@ RELAUNCHED = "relaunched"
 DECLINED = "declined"
 SKIPPED = "skipped"
 
-
 def is_frozen() -> bool:
     """True when this is the PyInstaller exe rather than a python call."""
     return bool(getattr(sys, "frozen", False))
-
 
 def relaunch_command(argv) -> list:
     """The exact command line that reruns this build elevated."""
@@ -32,7 +30,6 @@ def relaunch_command(argv) -> list:
     script = os.path.abspath(sys.argv[0])
     return [sys.executable, script] + args + [ELEVATED_FLAG]
 
-
 def needs_elevation(admin: bool, argv) -> bool:
     """Whether this run should hand itself to a UAC prompt."""
     if admin:
@@ -40,7 +37,6 @@ def needs_elevation(admin: bool, argv) -> bool:
     if SKIP_FLAG in argv or ELEVATED_FLAG in argv:
         return False
     return True
-
 
 def ensure_admin(argv=None, admin=None, relaunch=None) -> str:
     """Ask for elevation when the process is not already elevated.

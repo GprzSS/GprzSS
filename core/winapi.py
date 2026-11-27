@@ -26,7 +26,6 @@ TOKEN_ADJUST_PRIVILEGES = 0x0020
 TOKEN_QUERY = 0x0008
 SE_PRIVILEGE_ENABLED = 0x00000002
 
-
 class PROCESSENTRY32W(ctypes.Structure):
     _fields_ = [
         ("dwSize", wintypes.DWORD),
@@ -40,7 +39,6 @@ class PROCESSENTRY32W(ctypes.Structure):
         ("dwFlags", wintypes.DWORD),
         ("szExeFile", wintypes.WCHAR * MAX_PATH),
     ]
-
 
 class MODULEENTRY32W(ctypes.Structure):
     _fields_ = [
@@ -56,7 +54,6 @@ class MODULEENTRY32W(ctypes.Structure):
         ("szExePath", wintypes.WCHAR * MAX_PATH),
     ]
 
-
 class MEMORY_BASIC_INFORMATION(ctypes.Structure):
     _fields_ = [
         ("BaseAddress", ctypes.c_void_p),
@@ -68,13 +65,11 @@ class MEMORY_BASIC_INFORMATION(ctypes.Structure):
         ("Type", wintypes.DWORD),
     ]
 
-
 def is_admin() -> bool:
     try:
         return bool(ctypes.windll.shell32.IsUserAnAdmin())
     except Exception:
         return False
-
 
 def enable_debug_privilege() -> bool:
     """Grant SeDebugPrivilege to this process. Required to read javaw.exe."""
@@ -114,7 +109,6 @@ def enable_debug_privilege() -> bool:
     except Exception:
         return False
 
-
 def list_processes() -> list:
     """Snapshot of every process: pid, ppid, name, thread count."""
     out = []
@@ -141,13 +135,11 @@ def list_processes() -> list:
         kernel32.CloseHandle(snap)
     return out
 
-
 def open_process(pid: int):
     handle = kernel32.OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, False, pid)
     if not handle:
         handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
     return int(handle) if handle else None
-
 
 def close_handle(handle: int) -> None:
     try:
@@ -155,14 +147,12 @@ def close_handle(handle: int) -> None:
     except Exception:
         pass
 
-
 def process_path(handle: int) -> str:
     buf = ctypes.create_unicode_buffer(32768)
     size = wintypes.DWORD(len(buf))
     if kernel32.QueryFullProcessImageNameW(handle, 0, buf, ctypes.byref(size)):
         return buf.value
     return ""
-
 
 def list_modules(pid: int) -> list:
     """Loaded modules of a process, with base address and image size."""
@@ -190,7 +180,6 @@ def list_modules(pid: int) -> list:
         kernel32.CloseHandle(snap)
     return out
 
-
 def iter_readable_regions(handle: int):
     """Yield (base, size) for committed, readable, non-guard regions."""
     mbi = MEMORY_BASIC_INFORMATION()
@@ -214,7 +203,6 @@ def iter_readable_regions(handle: int):
             yield base, size
         address = base + size
 
-
 def read_memory(handle: int, address: int, size: int):
     buf = ctypes.create_string_buffer(size)
     read = ctypes.c_size_t(0)
@@ -224,7 +212,6 @@ def read_memory(handle: int, address: int, size: int):
     if not ok or read.value == 0:
         return None
     return buf.raw[: read.value]
-
 
 def working_set_size(handle: int) -> int:
     class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
@@ -246,19 +233,12 @@ def working_set_size(handle: int) -> int:
     psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb)
     return int(counters.WorkingSetSize)
 
-
 def module_for_address(modules: list, address: int) -> str:
     for mod in modules:
         base = mod["base"]
         if base and base <= address < base + mod["size"]:
             return mod["name"]
     return ""
-
-
-# --- window titles -----------------------------------------------------------
-# A launcher can start the game with a command line that says nothing about it,
-# so the window title ("Minecraft* 1.21.11 - Multiplayer") is the other honest
-# signal that a JVM is running the game.
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 version = ctypes.WinDLL("version", use_last_error=True)
@@ -287,7 +267,6 @@ version.VerQueryValueW.argtypes = [
     ctypes.POINTER(wintypes.UINT),
 ]
 version.VerQueryValueW.restype = wintypes.BOOL
-
 
 def window_titles() -> dict:
     """pid -> title of its first visible top-level window."""
@@ -318,7 +297,6 @@ def window_titles() -> dict:
     except Exception:
         return out
     return out
-
 
 def product_name(path: str) -> str:
     """The name an exe gives itself in its version resource.
@@ -359,16 +337,11 @@ def product_name(path: str) -> str:
         return ""
     return ""
 
-
-# --- elevation ---------------------------------------------------------------
-
-
 def quote_arg(value: str) -> str:
     """Quote one argument for a ShellExecute parameter list."""
     if not value or any(ch in value for ch in ' \t"'):
         return '"' + value.replace('"', '\\"') + '"'
     return value
-
 
 def relaunch_as_admin(command: list) -> bool:
     """Run command through the UAC prompt. False when UAC was declined."""

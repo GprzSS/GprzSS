@@ -25,8 +25,6 @@ JAVA_NAMES = {"javaw.exe", "java.exe"}
 GAME_EXE_NAMES = {"minecraft.windows.exe"}
 LAUNCHER_NAMES = {"minecraftlauncher.exe", "minecraftlauncher2.exe"}
 
-# Only need the client's own markers, never the bare word "minecraft", because
-# that word turns up in file paths of servers, plugins and dev projects.
 GAME_TOKENS = (
     "net.minecraft.client",
     "minecraft.client.main",
@@ -44,17 +42,12 @@ GAME_TOKENS = (
     "feather",
 )
 
-# A dedicated server is a JVM with the game's jar but no game window.
 SERVER_TOKENS = ("--nogui", "server.jar", "-jar server")
 
-# Window titles the game gives itself, lowercased.
 TITLE_PREFIXES = ("minecraft", "lunar client", "badlion client", "feather", "labymod")
 
-# A java process this large without a telling command line is worth reading
-# anyway: a stock server jar does not sit at half a gigabyte of heap.
 PROBABLE_GAME_BYTES = 300 * 1024 * 1024
 
-# Path or product-name fragment -> the name Task Manager would show.
 RUNTIME_VENDORS = (
     ("zulu", "Zulu Platform"),
     ("azul", "Azul Zulu"),
@@ -70,7 +63,6 @@ RUNTIME_VENDORS = (
     ("openjdk", "OpenJDK"),
 )
 
-# Version resources that say nothing useful about the runtime.
 GENERIC_PRODUCTS = {
     "java(tm) platform se binary",
     "openjdk platform binary",
@@ -82,37 +74,30 @@ GENERIC_PRODUCTS = {
 
 CREATE_NO_WINDOW = 0x08000000
 
-
 def is_java_process(name: str) -> bool:
     """True for the process names a Minecraft JVM can appear under."""
     low = (name or "").strip().lower()
     return low in JAVA_NAMES or low in GAME_EXE_NAMES
 
-
 def is_launcher(name: str) -> bool:
     return (name or "").strip().lower() in LAUNCHER_NAMES
-
 
 def looks_like_command(command: str) -> bool:
     low = (command or "").lower()
     return any(token in low for token in GAME_TOKENS)
 
-
 def looks_like_title(title: str) -> bool:
     low = (title or "").strip().lower()
     return any(low.startswith(prefix) for prefix in TITLE_PREFIXES)
-
 
 def looks_like_game(command: str = "", title: str = "") -> bool:
     """True when the command line or the window title says this is the client."""
     return looks_like_command(command) or looks_like_title(title)
 
-
 def is_server(command: str) -> bool:
     """A dedicated server, which runs the game's jar but is not the game."""
     low = (command or "").lower()
     return any(token in low for token in SERVER_TOKENS)
-
 
 def runtime_label(path: str = "", product: str = "") -> str:
     """Task-Manager-style name for the Java runtime running a process."""
@@ -124,7 +109,6 @@ def runtime_label(path: str = "", product: str = "") -> str:
         if needle in low:
             return label
     return prod or "Java"
-
 
 def classify(name: str, command: str = "", title: str = "", size: int = 0) -> tuple:
     """(is_game, why) for one process. why is empty when it is not the client."""
@@ -142,7 +126,6 @@ def classify(name: str, command: str = "", title: str = "", size: int = 0) -> tu
     if size >= PROBABLE_GAME_BYTES:
         return True, "heap size"
     return False, ""
-
 
 def command_lines() -> dict:
     """pid -> command line for every java process, in one CIM query.
@@ -181,16 +164,13 @@ def command_lines() -> dict:
             continue
     return out
 
-
 def command_line(pid: int) -> str:
     """Command line of one pid, for a module that already knows the pid."""
     return command_lines().get(int(pid), "")
 
-
 def summarise(path: str = "", product: str = "") -> str:
     """Short label for a JVM in one line, safe to put in a report."""
     return runtime_label(path, product)
-
 
 def discover(procs=None, titles=None, details=None) -> list:
     """Every java process on the machine, with its JDK and whether it is the client.
@@ -245,7 +225,6 @@ def discover(procs=None, titles=None, details=None) -> list:
             }
         )
     return out
-
 
 def games(procs=None, titles=None, details=None) -> list:
     """Only the processes that are the client, launchers excluded, biggest first.

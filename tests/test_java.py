@@ -7,7 +7,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from core import elevate, java
 
-
 class JavaProcessTests(unittest.TestCase):
     def test_javaw_and_java_are_java_processes(self):
         self.assertTrue(java.is_java_process("javaw.exe"))
@@ -20,7 +19,6 @@ class JavaProcessTests(unittest.TestCase):
     def test_other_binaries_are_not(self):
         self.assertFalse(java.is_java_process("explorer.exe"))
         self.assertFalse(java.is_java_process(""))
-
 
 class GameMarkerTests(unittest.TestCase):
     """The screenshot case: game under a third-party JDK, no launcher in sight."""
@@ -48,8 +46,6 @@ class GameMarkerTests(unittest.TestCase):
         self.assertFalse(java.looks_like_game(cmd, ""))
 
     def test_a_server_under_a_minecraft_path_is_not_the_client(self):
-        # A real command line from the machine this was written on: the word
-        # "minecraft" is in the folder, not in the game.
         cmd = (
             r"C:\Users\someone\.superbot\minecraft\runtime\java-runtime-epsilon\bin\java.exe "
             r"-Djava.awt.headless=true -jar C:\Users\someone\minecraft\servers\default\server.jar "
@@ -81,7 +77,6 @@ class GameMarkerTests(unittest.TestCase):
         self.assertFalse(is_game)
         self.assertEqual(why, "")
 
-
 class RuntimeLabelTests(unittest.TestCase):
     def test_product_name_wins_and_reads_like_task_manager(self):
         self.assertEqual(
@@ -103,7 +98,6 @@ class RuntimeLabelTests(unittest.TestCase):
 
     def test_unknown_runtime_still_gets_a_label(self):
         self.assertEqual(java.runtime_label("", ""), "Java")
-
 
 class DiscoverTests(unittest.TestCase):
     """Both the game and an unrelated java app on one machine."""
@@ -164,7 +158,6 @@ class DiscoverTests(unittest.TestCase):
         games = java.games(procs=self.PROCS, titles=self.TITLES, details=self.DETAILS)
         self.assertEqual([g["pid"] for g in games], [100])
 
-
 class ElevationTests(unittest.TestCase):
     def test_an_elevated_run_never_prompts(self):
         self.assertFalse(elevate.needs_elevation(True, ["--scan"]))
@@ -191,7 +184,6 @@ class ElevationTests(unittest.TestCase):
         self.assertEqual(quote_arg(r"C:\Program Files\Zulu\javaw.exe"), r'"C:\Program Files\Zulu\javaw.exe"')
 
     def test_a_declined_prompt_is_reported_not_raised(self):
-        # A fake relauncher, so the test never opens a real UAC dialog.
         outcome = elevate.ensure_admin(["x"], admin=False, relaunch=lambda command: False)
         self.assertEqual(outcome, elevate.DECLINED)
 
@@ -209,7 +201,6 @@ class ElevationTests(unittest.TestCase):
     def test_an_admin_run_does_not_relaunch_at_all(self):
         outcome = elevate.ensure_admin(["--scan"], admin=True, relaunch=lambda command: True)
         self.assertEqual(outcome, elevate.ALREADY)
-
 
 if __name__ == "__main__":
     unittest.main()

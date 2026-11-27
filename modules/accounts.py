@@ -8,7 +8,6 @@ import subprocess
 from core.config import user_dirs
 from core.finding import Finding, INFO, WARNING
 
-
 def _local_users() -> list:
     try:
         out = subprocess.run(
@@ -23,7 +22,6 @@ def _local_users() -> list:
         return data if isinstance(data, list) else [data]
     except Exception:
         return []
-
 
 def _launcher_profiles() -> list:
     dirs = user_dirs()
@@ -50,7 +48,6 @@ def _launcher_profiles() -> list:
             }
         )
     return out
-
 
 def run(ctx) -> list:
     out: list = []

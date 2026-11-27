@@ -7,7 +7,6 @@ import subprocess
 from core import signatures
 from core.finding import Finding, INFO, WARNING, DETECTED
 
-
 def _services() -> list:
     try:
         out = subprocess.run(
@@ -32,7 +31,6 @@ def _services() -> list:
     except Exception:
         return []
 
-
 def _drivers() -> list:
     try:
         out = subprocess.run(
@@ -50,7 +48,6 @@ def _drivers() -> list:
         if len(parts) >= 2:
             rows.append({"module": parts[0].strip('"'), "name": parts[1]})
     return rows
-
 
 def run(ctx) -> list:
     out: list = []

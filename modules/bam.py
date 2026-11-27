@@ -9,7 +9,6 @@ from datetime import datetime, timedelta, timezone
 from core import signatures
 from core.finding import Finding, INFO, WARNING
 
-
 def _current_sids() -> list:
     """SIDs that have a BAM entry."""
     out = []
@@ -38,7 +37,6 @@ def _current_sids() -> list:
         winreg.CloseKey(base)
     return out
 
-
 def _filetime_to_dt(raw: bytes):
     if not raw or len(raw) < 8:
         return ""
@@ -49,7 +47,6 @@ def _filetime_to_dt(raw: bytes):
         return (datetime(1601, 1, 1, tzinfo=timezone.utc) + timedelta(microseconds=value / 10)).isoformat()
     except Exception:
         return ""
-
 
 def run(ctx) -> list:
     out: list = []

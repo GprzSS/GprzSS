@@ -12,15 +12,13 @@ from core import signatures as signature_store
 from core.config import APP_NAME, UI_DIR, VERSION
 from core.scan import ScanManager
 
-
 def make_handler(manager: ScanManager):
     class Handler(BaseHTTPRequestHandler):
         server_version = APP_NAME + "/" + VERSION
 
-        def log_message(self, fmt, *args):  # keep the console readable
+        def log_message(self, fmt, *args):
             pass
 
-        # -- helpers ---------------------------------------------------
         def _send(self, code: int, body: bytes, content_type: str, extra: dict | None = None):
             self.send_response(code)
             self.send_header("Content-Type", content_type)
@@ -38,7 +36,6 @@ def make_handler(manager: ScanManager):
         def _error(self, code: int, message: str):
             self._json({"error": message}, code)
 
-        # -- routes ----------------------------------------------------
         def do_GET(self):
             parsed = urlparse(self.path)
             path = parsed.path
@@ -111,7 +108,6 @@ def make_handler(manager: ScanManager):
             return self._send(200, data, mime or "application/octet-stream")
 
     return Handler
-
 
 def serve(port: int = 8765, open_browser: bool = True, host: str = "127.0.0.1"):
     manager = ScanManager()
