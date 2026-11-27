@@ -34,4 +34,4 @@ python -m PyInstaller `
 
 Write-Host ""
 Write-Host "Built dist\GprzSS.exe" -ForegroundColor Green
-Write-Host "Right click it, choose Run as administrator, or make a shortcut with that flag set."
+Write-Host "Run it: it asks Windows for Administrator itself. --no-elevate turns that off."
