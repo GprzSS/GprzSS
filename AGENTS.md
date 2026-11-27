@@ -4,8 +4,9 @@ Windows screenshare scanner for Minecraft: Python 3.10+ stdlib only, JSON API se
 
 ## Status (Updated 2026-11-27)
 
+Live at https://github.com/GprzSS/GprzSS (public, MIT). Pushes to `main` run the test job; pushing a `v*` tag runs build.ps1 and attaches `dist/GprzSS.exe` to the release. v1.0.0 shipped 2026-11-27.
 Works: 12 modules (system, processes, memory, prefetch, amcache, bam, usn, browsers, files, services, accounts, mods), GUI, markdown and JSON export, 28 tests pass, `dist\GprzSS.exe` builds via PyInstaller.
-Open: the JVM memory scan reads `javaw` heaps only when the process is 64-bit and readable; a protected process reports "unreadable" rather than clean. Nothing is code-signed, so SmartScreen warns on first run.
+Open: the JVM memory scan reads `javaw` heaps only when the process is 64-bit and readable; a protected process reports "unreadable" rather than clean. Nothing is code-signed, so SmartScreen warns on first run. Pushing a workflow file from here needs the `workflow` token scope: `gh auth refresh -h github.com -s workflow`.
 
 ## Run
 
