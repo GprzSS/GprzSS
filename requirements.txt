@@ -1,0 +1,2 @@
+﻿# GprzSS runs on the Python standard library alone.
+# Nothing to install. Kept for tooling that expects the file.

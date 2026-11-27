@@ -1,0 +1,21 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Build output
+build/
+dist/
+*.spec
+
+# Scan output
+*.report.md
+scan*.json
+
+# Editors
+.vscode/
+.idea/
+*.swp
+.DS_Store

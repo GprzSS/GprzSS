@@ -1,0 +1,412 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-11-27",
+  "note": "Add your own entries here. Every module reads this file at scan time, so a new signature is live without touching code.",
+  "processes": [
+    {
+      "match": "vape",
+      "name": "Vape",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Vape V4 / Lite injection client"
+    },
+    {
+      "match": "liquidbounce",
+      "name": "LiquidBounce",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Open source Forge/Fabric cheat client"
+    },
+    {
+      "match": "wurst",
+      "name": "Wurst",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Wurst client, ships as a jar or injected exe"
+    },
+    {
+      "match": "impact",
+      "name": "Impact",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Impact client"
+    },
+    {
+      "match": "astolfo",
+      "name": "Astolfo",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Astolfo client"
+    },
+    {
+      "match": "novoline",
+      "name": "Novoline",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Novoline client"
+    },
+    {
+      "match": "dortware",
+      "name": "Dortware",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Dortware client"
+    },
+    {
+      "match": "futureclient",
+      "name": "Future",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Future client"
+    },
+    {
+      "match": "moonclient",
+      "name": "Moon",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Moon client"
+    },
+    {
+      "match": "tenacity",
+      "name": "Tenacity",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Tenacity client"
+    },
+    {
+      "match": "sigma",
+      "name": "Sigma",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Sigma client"
+    },
+    {
+      "match": "flare",
+      "name": "Flare",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Flare client"
+    },
+    {
+      "match": "krypton",
+      "name": "Krypton",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Krypton client"
+    },
+    {
+      "match": "zeroday",
+      "name": "ZeroDay",
+      "severity": "detected",
+      "kind": "client",
+      "note": "ZeroDay client"
+    },
+    {
+      "match": "entropy",
+      "name": "Entropy",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Entropy client"
+    },
+    {
+      "match": "pandora",
+      "name": "Pandora",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Pandora client"
+    },
+    {
+      "match": "raven",
+      "name": "Raven",
+      "severity": "warning",
+      "kind": "client",
+      "note": "Raven client, also a common app name"
+    },
+    {
+      "match": "ropesuite",
+      "name": "RopeSuite",
+      "severity": "detected",
+      "kind": "client",
+      "note": "RopeSuite client"
+    },
+    {
+      "match": "autoclicker",
+      "name": "Auto Clicker",
+      "severity": "warning",
+      "kind": "tool",
+      "note": "Auto clicker, bannable on most servers"
+    },
+    {
+      "match": "opauto",
+      "name": "OP Auto Clicker",
+      "severity": "warning",
+      "kind": "tool",
+      "note": "OP Auto Clicker"
+    },
+    {
+      "match": "klicker",
+      "name": "Klicker",
+      "severity": "warning",
+      "kind": "tool",
+      "note": "Klicker autoclicker"
+    },
+    {
+      "match": "xray",
+      "name": "X-Ray Tool",
+      "severity": "warning",
+      "kind": "tool",
+      "note": "X-Ray helper or resource pack"
+    },
+    {
+      "match": "jartex",
+      "name": "Jartex Injector",
+      "severity": "detected",
+      "kind": "injector",
+      "note": "Jar injector used to load clients"
+    },
+    {
+      "match": "injector",
+      "name": "Injector",
+      "severity": "warning",
+      "kind": "injector",
+      "note": "Generic dll/agent injector"
+    }
+  ],
+  "memory_strings": [
+    {
+      "match": "net.minecraft.client.main.Main",
+      "name": "Minecraft main class",
+      "severity": "clean",
+      "kind": "baseline",
+      "note": "Confirms this really is a Minecraft process"
+    },
+    {
+      "match": "com.vape",
+      "name": "Vape",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Vape package loaded in the JVM"
+    },
+    {
+      "match": "vape.gg",
+      "name": "Vape",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Vape loader artefact"
+    },
+    {
+      "match": "vapeunstable",
+      "name": "Vape",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Vape dev build artefact"
+    },
+    {
+      "match": "net.ccbluex.liquidbounce",
+      "name": "LiquidBounce",
+      "severity": "detected",
+      "kind": "client",
+      "note": "LiquidBounce package loaded in the JVM"
+    },
+    {
+      "match": "liquidbounce.gui",
+      "name": "LiquidBounce",
+      "severity": "detected",
+      "kind": "client",
+      "note": "LiquidBounce click GUI"
+    },
+    {
+      "match": "net.wurstclient",
+      "name": "Wurst",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Wurst package loaded in the JVM"
+    },
+    {
+      "match": "impactclient",
+      "name": "Impact",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Impact client classes"
+    },
+    {
+      "match": "astolfo.gui",
+      "name": "Astolfo",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Astolfo click GUI"
+    },
+    {
+      "match": "dev.novoline",
+      "name": "Novoline",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Novoline classes"
+    },
+    {
+      "match": "dortware.gui",
+      "name": "Dortware",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Dortware click GUI"
+    },
+    {
+      "match": "futureclient.gui",
+      "name": "Future",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Future click GUI"
+    },
+    {
+      "match": "tenacityclient",
+      "name": "Tenacity",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Tenacity client classes"
+    },
+    {
+      "match": "moonclient",
+      "name": "Moon",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Moon client classes"
+    },
+    {
+      "match": "sigma.gui",
+      "name": "Sigma",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Sigma click GUI"
+    },
+    {
+      "match": "client.gui.clickgui",
+      "name": "Click GUI",
+      "severity": "warning",
+      "kind": "client",
+      "note": "A click GUI class, the shape every client ships"
+    },
+    {
+      "match": "ANTI_CHEAT_SCREENSHARE",
+      "name": "Screenshot guard",
+      "severity": "warning",
+      "kind": "bypass",
+      "note": "A bypass that hides traces from screenshare tools"
+    },
+    {
+      "match": "rave.cheat",
+      "name": "Rave",
+      "severity": "detected",
+      "kind": "client",
+      "note": "Rave client"
+    },
+    {
+      "match": "optifine.gui",
+      "name": "OptiFine",
+      "severity": "clean",
+      "kind": "baseline",
+      "note": "Normal mod, listed so a clean hit is visible"
+    }
+  ],
+  "mods": [
+    {
+      "match": "liquidbounce",
+      "name": "LiquidBounce",
+      "severity": "detected",
+      "note": "Cheat client jar in the mods folder"
+    },
+    {
+      "match": "wurst",
+      "name": "Wurst",
+      "severity": "detected",
+      "note": "Cheat client jar in the mods folder"
+    },
+    {
+      "match": "impact4",
+      "name": "Impact",
+      "severity": "detected",
+      "note": "Impact client jar in the mods folder"
+    },
+    {
+      "match": "astolfo",
+      "name": "Astolfo",
+      "severity": "detected",
+      "note": "Astolfo client jar in the mods folder"
+    },
+    {
+      "match": "xray",
+      "name": "X-Ray",
+      "severity": "warning",
+      "note": "X-Ray mod"
+    },
+    {
+      "match": "xray-",
+      "name": "X-Ray",
+      "severity": "warning",
+      "note": "X-Ray mod"
+    }
+  ],
+  "services": [
+    {
+      "name": "DiagTrack",
+      "severity": "warning",
+      "note": "Connected User Experiences and Telemetry, commonly disabled to hide activity"
+    },
+    {
+      "name": "PcaSvc",
+      "severity": "warning",
+      "note": "Program Compatibility Assistant, commonly disabled to hide activity"
+    },
+    {
+      "name": "SysMain",
+      "severity": "warning",
+      "note": "Superfetch, commonly disabled to hide prefetch traces"
+    },
+    {
+      "name": "WinDefend",
+      "severity": "detected",
+      "note": "Windows Defender disabled"
+    },
+    {
+      "name": "EventLog",
+      "severity": "detected",
+      "note": "Windows event logging disabled"
+    },
+    {
+      "name": "Schedule",
+      "severity": "detected",
+      "note": "Task Scheduler disabled"
+    },
+    {
+      "name": "wuauserv",
+      "severity": "warning",
+      "note": "Windows Update disabled"
+    },
+    {
+      "name": "BAM",
+      "severity": "warning",
+      "note": "Background Activity Moderator disabled to hide execution history"
+    }
+  ],
+  "paths": [
+    {
+      "match": "\\temp\\",
+      "severity": "warning",
+      "note": "Ran from the Temp folder, a common way to hide an exe"
+    },
+    {
+      "match": "\\downloads\\",
+      "severity": "info",
+      "note": "Ran straight out of Downloads"
+    },
+    {
+      "match": "\\appdata\\roaming\\.minecraft\\versions\\",
+      "severity": "info",
+      "note": "A Minecraft version jar folder"
+    },
+    {
+      "match": "\\appdata\\roaming\\.minecraft\\libraries\\",
+      "severity": "clean",
+      "note": "A normal launcher library"
+    }
+  ]
+}
